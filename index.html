@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurswahl MSS 11 – Probelauf</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, klar, schulisch-verbindlich – ein Werkzeug, kein Plakat
+   IDEA: der MSS-Belegungsbogen, den man am Ende ausdruckt und unterschreibt
+   PICTURE: der live mitwachsende Belegungsbogen rechts (mobil: unten) mit Stunden und Prüfungsprofilen
+   COLOUR and TYPE: SMG-Rot als Kopfband, weißer Grund, warmes Grau; Figtree
+   LAYOUT: links Schritte 1–3, rechts klebender Bogen; unter 900px gestapelt */
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f4f2,#141213);--card:light-dark(#fff,#1f1c1d);--ink:light-dark(#1c1a1a,#f1eded);
+--mut:light-dark(#6b6463,#a9a1a0);--line:light-dark(#e4dfdc,#3a3435);--red:#a8131b;--redsoft:light-dark(#fbe9ea,#3b1517);
+--ok:light-dark(#1f6b3a,#7fd39a);--warn:light-dark(#8a5a00,#f2c46b);--warnbg:light-dark(#fff4dc,#3a2d10);--pink:light-dark(#fbe3e6,#4a2227)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--red);color:#fff;padding:22px max(5vw,16px) 26px}
+header h1{margin:0;font-size:clamp(28px,4vw,40px);line-height:1.05;font-weight:800;text-wrap:balance}
+header p{margin:8px 0 0;max-width:70ch;opacity:.92}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;padding:24px max(5vw,16px) 48px;max-width:1320px;margin:auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+section.card,aside .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;margin-bottom:18px}
+h2{margin:0 0 4px;font-size:20px;line-height:1.2}
+.hint{color:var(--mut);font-size:14px;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:44px;font:inherit;font-size:15px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #f0a23b;outline-offset:2px}
+label.tog{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+label.tog input{flex:none;width:22px;height:22px;accent-color:var(--red)}
+.combos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.cb{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;text-align:left;font:inherit;cursor:pointer;min-height:56px}
+.cb b{display:block;font-size:16px}.cb small{color:var(--mut);font-size:13px}
+.cb[aria-pressed=true]{border:2px solid var(--red);background:var(--redsoft)}
+.cb:disabled{opacity:.45;cursor:not-allowed}
+.row{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .k{font-weight:600}.row .k small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+select{font:inherit;font-size:16px;padding:9px 10px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
+.fixed{padding:9px 0}
+aside{position:sticky;top:16px;align-self:start}
+@media(max-width:900px){aside{position:static}}
+.bogen h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.big{font-size:clamp(40px,7vw,56px);font-weight:800;line-height:1;color:var(--red)}
+.std{display:flex;align-items:baseline;gap:10px;margin:6px 0 12px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:6px 4px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:600;border-top:0}
+td.n{text-align:right;white-space:nowrap}
+tr.lk td{background:var(--pink)}
+.prof{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:stretch;margin-top:8px}
+.pc{border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px}
+.pc.off{opacity:.5}.pc b{display:block;font-size:13px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.or{align-self:center;font-weight:800;color:var(--red)}
+@media(max-width:420px){.prof{grid-template-columns:minmax(0,1fr)}.or{justify-self:center}}
+ul.msgs{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+ul.msgs li{border-radius:10px;padding:9px 11px;font-size:14.5px;background:var(--warnbg);color:var(--ink)}
+ul.msgs li.err{background:var(--redsoft);border-left:4px solid var(--red)}
+ul.msgs li.info{background:transparent;border:1px solid var(--line)}
+.status{font-weight:700}.status.ok{color:var(--ok)}.status.bad{color:var(--red)}
+.foot{color:var(--mut);font-size:13px;max-width:1320px;margin:0 auto;padding:0 max(5vw,16px) 40px}
+button.reset{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px;font:inherit;cursor:pointer}
+@media (prefers-reduced-motion:no-preference){.big{transition:transform .2s}.bump{transform:scale(1.08)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Kurswahl MSS 11 am SMG – Probelauf</h1>
+  <p>Klick-Dummy zum Ausprobieren: Leistungskurse wählen und sehen, welche Grundfächer, Wochenstunden und mündlichen Prüfungen daraus folgen. Nicht mit dem Schulportal verbunden – die echte Einwahl läuft nur dort.</p>
+</header>
+
+<div class="wrap">
+<main>
+  <section class="card" id="s0">
+    <h2>1 · Deine Ausgangslage</h2>
+    <p class="hint">Welche Fremdsprachen hattest du in der Mittelstufe? Am SMG beginnt keine Fremdsprache neu.</p>
+    <div class="chips" id="langs"></div>
+    <label class="tog"><input type="checkbox" id="info910"> Ich habe das Wahlfach Informatik in Klasse 9/10 (nötig für den Informatik-LK)</label>
+    <label class="tog"><input type="checkbox" id="bili"> Ich möchte bilingualen Unterricht (Bili) in der Oberstufe</label>
+  </section>
+
+  <section class="card" id="s1">
+    <h2>2 · Leistungskurs-Kombination</h2>
+    <p class="hint">31 Kombinationen gibt es in Rheinland-Pfalz. Tippe Fächer an, um die Liste zu filtern.</p>
+    <div class="chips" id="filter"></div>
+    <div class="combos" id="combos"></div>
+  </section>
+
+  <section class="card" id="s2" hidden>
+    <h2>3 · Leistungsfächer festlegen</h2>
+    <p class="hint" id="lkhint"></p>
+    <div id="lkrows"></div>
+  </section>
+
+  <section class="card" id="s3" hidden>
+    <h2>4 · Grundfächer</h2>
+    <p class="hint">Fest vorgegebene Fächer stehen ohne Auswahl da. Bei den anderen hast du die Wahl.</p>
+    <div id="gkrows"></div>
+  </section>
+</main>
+
+<aside>
+  <div class="card bogen">
+    <h2><span>Dein Belegungsbogen</span><button class="reset" id="reset" type="button">Neu starten</button></h2>
+    <div id="bogen"><p class="hint">Wähle links eine Leistungskurs-Kombination.</p></div>
+  </div>
+</aside>
+</div>
+
+<p class="foot">Grundlage: Elternabend MSS am SMG Ingelheim (01.12.2026), Präsentation Folien 6–18, Fächerkombinationstabelle der Landesbroschüre MSS Rheinland-Pfalz. Ohne Gewähr – maßgeblich sind das Schulportal und die Beratung durch die MSS-Leitung (mss@smg-ingelheim.de).</p>
+
+<script>
+{
+const K=[[1,"FS M D",[0,0,2,0,1,1,1,1,1],32,null,"GW"],[2,"FS NW D",[0,0,2,1,0,1,1,1,1],32,null,"GW","plus1"],[3,"FS D GW",[0,0,1,1,1,1,1,1,1],32,null,"M o. NW"],[4,"FS FS M",[1,0,2,0,1,1,1,0,1],32,"NW u. GW","D u. GW"],[5,"FS FS NW",[1,0,2,1,0,1,1,0,1],32,"M u. GW","D u. GW","sprAus"],[6,"FS FS GW",[1,0,1,1,1,1,1,0,1],32,"M u. NW","D u. M o. D u. NW"],[7,"FS M NW",[1,0,2,0,0,1,1,1,1],32,"GW",null],[8,"FS M INF",[1,0,2,0,1,1,1,0,1],32,"GW",null],[9,"FS M GW",[1,0,1,0,1,1,1,1,1],32,"NW","D"],[10,"FS NW NW",[1,0,2,1,0,1,1,0,1],32,"GW u. M","D u. GW"],[11,"FS NW GW",[1,0,1,1,0,1,1,1,1],32,"M","D","plus1"],[12,"FS NW INF",[1,0,2,1,0,1,1,0,1],32,"M u. GW","D u. GW"],[13,"M NW D",[0,1,2,0,0,1,1,1,1],32,"GW",null],[14,"M D GW",[0,1,1,0,1,1,1,1,1],32,"NW","FS"],[15,"M NW GW",[1,1,1,0,0,1,1,1,1],32,"D o. FS",null,"ohne"],[16,"NW NW D",[0,1,2,1,0,1,1,0,1],32,"M u. GW","FS u. GW"],[17,"M D INF",[0,1,2,0,1,1,1,0,1],32,"GW",null],[18,"NW D GW",[0,1,1,1,0,1,1,1,1],32,"M","FS","plus1"],[19,"FS M SP",[1,0,2,0,1,1,0,1,1],35,"NW u. GW","D u. GW"],[20,"FS M R",[1,0,2,0,1,0,1,1,1],33,"NW","D"],[21,"FS M KF",[1,0,2,0,1,1,1,1,0],32,"NW u. GW","D u. GW"],[22,"NW D INF",[0,1,2,1,0,1,1,0,1],32,"M u. GW","FS u. GW"],[23,"FS NW SP",[1,0,2,1,0,1,0,1,1],35,"M u. GW","D u. GW","sprAus"],[24,"FS NW R",[1,0,2,1,0,0,1,1,1],33,"M","D","plus1"],[25,"FS NW KF",[1,0,2,1,0,1,1,1,0],32,"M u. GW","D u. GW","sprAus"],[26,"M D SP",[0,1,2,0,1,1,0,1,1],35,"NW u. GW","FS u. GW"],[27,"M D R",[0,1,2,0,1,0,1,1,1],33,"NW","FS"],[28,"M D KF",[0,1,2,0,1,1,1,1,0],32,"NW u. GW","FS u. GW"],[29,"NW D SP",[0,1,2,1,0,1,0,1,1],35,"M u. GW","FS u. GW","sprAus"],[30,"NW D R",[0,1,2,1,0,0,1,1,1],33,"M","FS","plus1"],[31,"NW D KF",[0,1,2,1,0,1,1,1,0],32,"M u. GW","FS u. GW","sprAus"]]
+ .map(r=>({nr:r[0],lk:r[1].split(" "),gk:{D:r[2][0],FS:r[2][1],GW:r[2][2],M:r[2][3],NW:r[2][4],R:r[2][5],SP:r[2][6],W1:r[2][7],W2:r[2][8]},std:r[3],mn:r[4],spr:r[5],inf:r[6]||null}));
+
+const LANGS=["Englisch","Französisch","Latein","Spanisch"];
+const NWS=["Biologie","Chemie","Physik"], GWS=["Erdkunde","Sozialkunde","Geschichte"], KFS=["Bildende Kunst","Musik"], KFGK=["Bildende Kunst","Musik","Darstellendes Spiel"];
+const TYPE={FS:"Fremdsprache",M:"Mathematik",D:"Deutsch",NW:"Naturwiss.",GW:"Gesellschaftswiss.",INF:"Informatik",SP:"Sport",R:"Religion",KF:"Kunst/Musik"};
+const RISKY_LK=["Französisch","Latein","Spanisch","Sport","Informatik","Bildende Kunst","Musik"], RISKY_GK=["Französisch","Latein","Darstellendes Spiel"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let S={langs:["Englisch"],info:false,bili:false,filter:[],combo:null,infVar:false,lk:[],g:{}};
+
+function combo(){ // effektive Kombination inkl. Informatik-Variante
+  const c=K.find(k=>k.nr===S.combo); if(!c) return null;
+  const e=JSON.parse(JSON.stringify(c)); e.variant=false;
+  if(S.infVar&&c.inf){
+    e.variant=true; const i=e.lk.indexOf("NW"); e.lk[i]="INF";
+    e.gk.NW=1; if(e.gk.W1){e.gk.W1=0}else{e.std+=3}
+    if(c.inf==="plus1") e.spr=e.spr+" + zusätzlich M o. NW";
+    if(c.inf==="sprAus") e.spr=null;
+  }
+  return e;
+}
+function smgBlock(c){ if(c.lk.includes("R")) return "am SMG kein Reli-LK";
+  if(c.lk.includes("INF")&&!S.info) return "nur mit Wahlfach Informatik 9/10";
+  if(c.lk.filter(x=>x==="FS").length>S.langs.length) return "braucht 2 Fremdsprachen";
+  return ""; }
+
+function renderSetup(){
+  $("langs").innerHTML=LANGS.map(l=>`<button type="button" class="chip" data-l="${l}" aria-pressed="${S.langs.includes(l)}">${l}</button>`).join("");
+  $("info910").checked=S.info; $("bili").checked=S.bili;
+  $("filter").innerHTML=Object.keys(TYPE).map(t=>`<button type="button" class="chip" data-f="${t}" aria-pressed="${S.filter.includes(t)}">${TYPE[t]}</button>`).join("");
+  const list=K.filter(c=>S.filter.every(f=>c.lk.includes(f)||(f==="INF"&&c.inf&&c.lk.includes("NW"))));
+  $("combos").innerHTML=list.length?list.map(c=>{const b=smgBlock(c);const v=c.inf?" · INF möglich":"";
+    return `<button type="button" class="cb" data-c="${c.nr}" aria-pressed="${S.combo===c.nr}" ${b?"disabled":""} title="${esc(b)}"><b>${c.nr} · ${c.lk.join(" · ")}</b><small>${b?esc(b):c.std+" Std."+v}</small></button>`}).join(""):`<p class="hint">Keine Kombination enthält alle gewählten Fächer.</p>`;
+}
+
+function opt(name,vals,cur,blank){return `<select id="${name}">${blank?`<option value="">${blank}</option>`:""}${vals.map(v=>`<option ${v===cur?"selected":""}>${esc(v)}</option>`).join("")}</select>`}
+
+function lkOptions(t){return {FS:S.langs,NW:NWS,GW:GWS,KF:KFS,M:["Mathematik"],D:["Deutsch"],SP:["Sport"],R:["Religion"],INF:["Informatik"]}[t]}
+
+function renderLK(){
+  const c=combo(); $("s2").hidden=!c; $("s3").hidden=!c; if(!c) return;
+  let h=""; if(K.find(k=>k.nr===S.combo).inf){
+    h+=`<label class="tog"><input type="checkbox" id="infvar" ${S.infVar?"checked":""} ${S.info?"":"disabled"}> Informatik statt Naturwissenschaft als Leistungskurs (Variante ${c.nr}a)${S.info?"":" – nur mit Wahlfach Informatik 9/10"}</label>`;}
+  h+=c.lk.map((t,i)=>{const o=lkOptions(t);if(!S.lk[i]||!o.includes(S.lk[i]))S.lk[i]=o.length===1?o[0]:(o.find(v=>!S.lk.includes(v))||o[0]);
+    return `<div class="row"><div class="k">LK ${i+1}<small>${TYPE[t]} · ${t==="GW"?4:t==="SP"?7:5} Std.</small></div><div>${o.length>1?opt("lk"+i,o,S.lk[i]):`<div class="fixed">${o[0]}</div>`}</div></div>`}).join("");
+  S.lk.length=c.lk.length; $("lkrows").innerHTML=h;
+  $("lkhint").textContent=`Kombination ${c.nr}${c.variant?"a":""}: ${c.lk.map(t=>TYPE[t]).join(", ")}`;
+}
+
+function gkDefs(c){ // Liste der Grundfach-Zeilen mit Optionen
+  const used=new Set(S.lk), rows=[], av=a=>a.filter(v=>!used.has(v));
+  rows.push({id:"D",k:"Deutsch",h:3,show:!!c.gk.D,fixed:"Deutsch"});
+  rows.push({id:"M",k:"Mathematik",h:3,show:!!c.gk.M,fixed:"Mathematik"});
+  rows.push({id:"FS",k:"Fremdsprache",h:3,show:!!c.gk.FS,opts:av(S.langs)});
+  rows.push({id:"NW",k:"Naturwissenschaft",h:3,show:!!c.gk.NW,opts:av(NWS)});
+  rows.push({id:"R",k:"Religion / Ethik",h:2,show:!!c.gk.R,opts:["ev. Religion","kath. Religion","Ethik"]});
+  rows.push({id:"SP",k:"Sport",h:2,show:!!c.gk.SP,fixed:"Sport (Schwerpunkte per Umfrage Ende 10)"});
+  rows.push({id:"W1",k:"2. FS / NW / Informatik",h:3,show:!!c.gk.W1,opts:[...av(S.langs),...av(NWS),...(used.has("Informatik")?[]:["Informatik"])]});
+  rows.push({id:"W2",k:"Künstlerisches Fach",sub:"oder Alternative + KF nur in 12",h:3,show:!!c.gk.W2,opts:[...KFGK,"— Alternative: Philosophie","— Alternative: Informatik","— Alternative: weitere NW","— Alternative: weitere FS"]});
+  rows.push({id:"WF",k:"Freiwilliges Fach",sub:"optional, +3 Std.",h:3,show:true,opts:["Philosophie","Informatik",...KFGK,...NWS,...S.langs],blank:"— kein freiwilliges Fach —"});
+  return rows.filter(r=>r.show);
+}
+
+function renderGK(){
+  const c=combo(); if(!c) return;
+  const rows=gkDefs(c);
+  let h=`<div class="row"><div class="k">Gesellschafts&shy;wissenschaften<small>${S.bili?"bilingual":"automatisch"}</small></div><div class="fixed">${gwText(c).short}</div></div>`;
+  h+=rows.map(r=>{let v=S.g[r.id];
+    if(r.opts){ if(v&&!r.opts.includes(v)) v=""; if(!v&&!r.blank){const taken=[...S.lk,...Object.entries(S.g).filter(([k])=>k!==r.id).map(([,x])=>x)];v=r.opts.find(o=>!taken.includes(o))||r.opts[0];} S.g[r.id]=v||"";
+      return `<div class="row"><div class="k">${r.k}<small>${r.sub||r.h+" Std."}</small></div><div>${r.opts.length?opt("g"+r.id,r.opts,v,r.blank):'<div class="fixed hint">keine Auswahl möglich</div>'}</div></div>`}
+    S.g[r.id]=r.fixed; return `<div class="row"><div class="k">${r.k}<small>${r.h} Std.</small></div><div class="fixed">${r.fixed}</div></div>`}).join("");
+  if((S.g.W2||"").startsWith("—")){const a=S.g.W2.split(": ")[1];
+    let o=a==="weitere NW"?NWS.filter(n=>!S.lk.includes(n)&&S.g.NW!==n&&S.g.W1!==n):a==="weitere FS"?S.langs.filter(n=>!S.lk.includes(n)&&S.g.FS!==n&&S.g.W1!==n):[a];
+    if(!o.includes(S.g.W2x)) S.g.W2x=o[0]||"";
+    h+=`<div class="row"><div class="k">Fach statt KF<small>11–13, 3 Std.</small></div><div>${o.length>1?opt("gW2x",o,S.g.W2x):`<div class="fixed">${esc(o[0]||"nicht möglich")}</div>`}</div></div>`;
+    if(!KFS.includes(S.g.KF12)) S.g.KF12=KFS[0];
+    h+=`<div class="row"><div class="k">KF nur in 12<small>Pflicht, +3 Std. in 12</small></div><div>${opt("gKF12",KFS,S.g.KF12)}</div></div>`;
+  }
+  $("gkrows").innerHTML=h;
+}
+
+function gwText(c){
+  const gl=S.lk.find(x=>GWS.includes(x));
+  if(S.bili){ if(gl) return {short:`Bili-Grundkurs (3 Std.) in 11–13 + ${gl}-LK`,years:[["11–13","Bili-Grundkurs (Englisch)",3]],h:3};
+    return {short:"11: Bili-Erdkunde + Sozialkunde · 12: Bili-Geschichte + Erdkunde · 13: Bili-Sozialkunde + Geschichte",years:[["11–13","Bili-GK (3 Std.): Erdkunde 11, Geschichte 12, Sozialkunde 13",3],["11–13","Mischkurs (2 Std.): Sozialkunde 11, Erdkunde 12, Geschichte 13",2]],h:5};}
+  if(gl==="Erdkunde") return {short:"Mischfach Sk+G: Sozialkunde in 11/13, Geschichte in 12",years:[["11–13","Sk+G (Sozialkunde 11/13, Geschichte 12)",2]],h:2};
+  if(gl==="Sozialkunde") return {short:"Mischfach G+Ek: Geschichte in 11/13, Erdkunde in 12",years:[["11–13","G+Ek (Geschichte 11/13, Erdkunde 12)",2]],h:2};
+  if(gl==="Geschichte") return {short:"Mischfach Sk+Ek: Sozialkunde in 11/13, Erdkunde in 12",years:[["11–13","Sk+Ek (Sozialkunde 11/13, Erdkunde 12)",2]],h:2};
+  return {short:"Geschichte (2 Std.) durchgehend + Mischfach SkEk: Sozialkunde in 11/13, Erdkunde in 12",years:[["11–13","Geschichte",2],["11–13","SkEk (Sozialkunde 11/13, Erdkunde 12)",2]],h:4};
+}
+
+function expand(p){ if(!p) return null;
+  const m={D:"Deutsch",M:"Mathematik",NW:"Naturwiss. ("+(S.g.NW||S.g.W1&&NWS.includes(S.g.W1)&&S.g.W1||"GK")+")",FS:"Fremdsprache ("+(S.g.FS||(LANGS.includes(S.g.W1)?S.g.W1:"GK"))+")",GW:"Gesellschaftswiss. (GK)"};
+  return esc(p).replace(/\b(D|M|NW|FS|GW)\b/g,x=>m[x]).replace(/ u\. /g," <i>und</i> ").replace(/ o\. /g," <i>oder</i> ");}
+
+function renderBogen(){
+  const c=combo(); if(!c){$("bogen").innerHTML='<p class="hint">Wähle links eine Leistungskurs-Kombination.</p>';return}
+  const msgs=[], err=[], gw=gwText(c);
+  // Stunden
+  let std=c.std+(S.bili?1:0); const wf=S.g.WF?3:0; std+=wf;
+  const kf12=(S.g.W2||"").startsWith("—");
+  // Tabelle
+  let rows=c.lk.map((t,i)=>`<tr class="lk"><td>LK</td><td>${esc(S.lk[i])}</td><td class="n">${t==="GW"?4:t==="SP"?7:5}</td></tr>`).join("");
+  const gk=[]; const push=(n,h)=>gk.push(`<tr><td>GK</td><td>${n}</td><td class="n">${h}</td></tr>`);
+  if(S.g.D&&c.gk.D) push("Deutsch",3); if(c.gk.M) push("Mathematik",3); if(c.gk.FS) push(esc(S.g.FS||"–"),3); if(c.gk.NW) push(esc(S.g.NW||"–"),3);
+  gw.years.forEach(y=>push(esc(y[1])+(y[0]!=="11–13"?` <small>(${y[0]})</small>`:""),y[2]));
+  if(c.gk.R) push(esc(S.g.R),2); if(c.gk.SP) push("Sport",2); if(c.gk.W1) push(esc(S.g.W1||"–"),3);
+  if(c.gk.W2) push(kf12?esc(S.g.W2x||"–"):esc(S.g.W2),3);
+  if(kf12) push(esc(S.g.KF12)+" <small>(nur 12)</small>","+3");
+  if(wf) push(esc(S.g.WF)+" <small>(freiwillig, wf)</small>",3);
+  // Prüfungen
+  const mn=expand(c.mn), sp=expand(c.spr);
+  // Prüfungen: Hinweise
+  if(c.variant&&K.find(k=>k.nr===S.combo).inf==="plus1") msgs.push(["info","Mit Informatik-LK brauchst du im sprachlichen Profil eine zusätzliche mündliche Prüfung in Mathe oder einer Naturwissenschaft."]);
+  if(c.variant&&K.find(k=>k.nr===S.combo).inf==="sprAus") msgs.push(["info","Mit Informatik-LK ist das sprachliche Prüfungsprofil ausgeschlossen."]);
+  if(c.variant) msgs.push(["info","Mit Informatik-LK musst du trotzdem eine Naturwissenschaft als Grundkurs belegen."+(c.std>K.find(k=>k.nr===S.combo).std?" Dadurch steigen deine Wochenstunden.":"")]);
+  // Prüfungen auf Doppelungen
+  const all=[...S.lk,c.gk.FS&&S.g.FS,c.gk.NW&&S.g.NW,c.gk.W1&&S.g.W1,c.gk.W2&&(kf12?S.g.W2x:S.g.W2),kf12&&S.g.KF12,S.g.WF].filter(x=>x&&!x.startsWith("—"));
+  const dup=all.filter((x,i)=>all.indexOf(x)!==i); if(dup.length) err.push(`${[...new Set(dup)].join(", ")} ist doppelt gewählt.`);
+  if(c.gk.FS&&!S.g.FS) err.push("Du brauchst eine fortgeführte Fremdsprache als Grundkurs – wähle oben deine Sprachen.");
+  if(c.gk.W1&&!S.g.W1) err.push("Für die 2. Fremdsprache / Naturwissenschaft / Informatik ist keine Auswahl übrig.");
+  if(kf12&&!S.g.W2x) err.push("Für die Alternative zum künstlerischen Fach ist kein Fach übrig.");
+  // SMG-Hinweise
+  S.lk.forEach(x=>{if(RISKY_LK.includes(x)) msgs.push(["",`${x} als LK kommt nicht jedes Jahr zustande – überlege dir schon eine Zweitwahl.`])});
+  [c.gk.FS&&S.g.FS,c.gk.W1&&S.g.W1,c.gk.W2&&S.g.W2,S.g.WF].forEach(x=>{if(RISKY_GK.includes(x)) msgs.push(["",`${x} als Grundkurs: Hier ist öfter eine Zweitwahl nötig.`])});
+  if(S.lk.includes("Sport")) msgs.push(["","Sport-LK hat 7 Stunden (Theorie + Praxis), meist mit zusätzlichem Nachmittag. Die SMG-Folie nennt 34 Wochenstunden, die Landestabelle 35."]);
+  if(S.lk.includes("Spanisch")) msgs.push(["","Spanisch als LK setzt voraus, dass du Spanisch lange genug hattest – bitte bei der MSS-Leitung klären."]);
+  if(S.bili) msgs.push(["info","Bili: aus der a-Klasse automatisch möglich, sonst nur nach Bewerbung und Rücksprache mit der MSS-Leitung. +1 Wochenstunde."]);
+  if(kf12) msgs.push(["","„KF nur in 12“: In der 12 hast du ein Fach mehr und kannst es nicht abwählen. Die Schule rät eher zu einem künstlerischen Fach in 11–13 und der Alternative als freiwilligem Fach."]);
+  if(S.g.W2==="— Alternative: Philosophie"||S.g.WF==="Philosophie") msgs.push(["info","Philosophie erfüllt keine Belegverpflichtung – es kommt immer zusätzlich dazu."]);
+  if(wf) msgs.push(["info","Das freiwillige Fach kannst du zum Ende jedes Halbjahres wieder abwählen. Es gibt keinen Anspruch darauf, dass es stundenplantechnisch klappt."]);
+  if(S.lk.includes("Latein")||S.g.FS==="Latein"||S.g.W1==="Latein") msgs.push(["info","Latinum: Unterricht muss ununterbrochen besucht werden – Achtung bei Auslandsaufenthalt."]);
+  const ok=!err.length;
+  $("bogen").innerHTML=`
+   <div class="std"><span class="big" id="bigstd">${std}</span><span>Wochenstunden${kf12?`<br><small>in der 12: ${std+3}</small>`:""}</span></div>
+   <p class="status ${ok?"ok":"bad"}">${ok?"✓ Diese Wahl wäre gültig":"✗ So noch nicht gültig"} · Kombination ${c.nr}${c.variant?"a":""}</p>
+   ${err.length?`<ul class="msgs">${err.map(e=>`<li class="err">${esc(e)}</li>`).join("")}</ul>`:""}
+   <table><thead><tr><th></th><th>Fach</th><th class="n">Std.</th></tr></thead><tbody>${rows}${gk.join("")}</tbody></table>
+   <h2 style="margin-top:18px">Mündliche Abiturprüfung</h2>
+   <p class="hint">Schriftlich prüfst du immer deine drei LKs (Januar der 13). Mündlich erfüllst du <b>eines</b> der beiden Profile.</p>
+   <div class="prof"><div class="pc ${mn?"":"off"}"><b>Mathematisch-naturwiss.</b>${mn||"nicht wählbar"}</div><div class="or">oder</div><div class="pc ${sp?"":"off"}"><b>Sprachlich</b>${sp||"nicht wählbar"}</div></div>
+   <p class="hint" style="margin-top:8px">„und“ = zwei mündliche Prüfungen, sonst eine. Eine Besondere Lernleistung kann eine mündliche Prüfung ersetzen, aber nie die einzige.</p>
+   ${msgs.length?`<h2 style="margin-top:14px">Gut zu wissen</h2><ul class="msgs">${msgs.map(m=>`<li class="${m[0]}">${esc(m[1])}</li>`).join("")}</ul>`:""}`;
+  const b=$("bigstd"); b.classList.add("bump"); setTimeout(()=>b.classList.remove("bump"),200);
+}
+
+function all(){renderSetup();renderLK();renderGK();renderBogen();try{localStorage.setItem("kw",JSON.stringify(S))}catch(e){}}
+
+document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.l){const l=t.dataset.l;S.langs=S.langs.includes(l)?S.langs.filter(x=>x!==l):[...S.langs,l];
+    if(S.combo&&smgBlock(K.find(k=>k.nr===S.combo))) S.combo=null; all()}
+  else if(t.dataset.f){const f=t.dataset.f;S.filter=S.filter.includes(f)?S.filter.filter(x=>x!==f):[...S.filter,f];renderSetup()}
+  else if(t.dataset.c){S.combo=+t.dataset.c;S.infVar=false;S.lk=[];S.g={};all();if(innerWidth<900)$("s2").scrollIntoView({behavior:"smooth"})}
+  else if(t.id==="reset"){S={langs:["Englisch"],info:false,bili:false,filter:[],combo:null,infVar:false,lk:[],g:{}};all()}});
+document.addEventListener("change",e=>{const t=e.target;
+  if(t.id==="info910"){S.info=t.checked;if(!S.info)S.infVar=false;if(S.combo&&smgBlock(K.find(k=>k.nr===S.combo)))S.combo=null;all()}
+  else if(t.id==="bili"){S.bili=t.checked;all()}
+  else if(t.id==="infvar"){S.infVar=t.checked;S.lk=[];S.g={};all()}
+  else if(t.id.startsWith("lk")){S.lk[+t.id.slice(2)]=t.value;all()}
+  else if(t.id.startsWith("g")){S.g[t.id.slice(1)]=t.value;all()}});
+try{const s=JSON.parse(localStorage.getItem("kw")||"null");if(s&&s.langs)S=Object.assign(S,s)}catch(e){}
+all();
+}
+</script>
+</body>
+</html>
