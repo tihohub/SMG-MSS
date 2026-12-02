@@ -25,3 +25,7 @@ Inoffizielle Hilfen zur Vorbereitung der Kurswahl für die MSS 11 (Mainzer Studi
 ## Stand und Korrekturen
 
 Stand: 01.12.2026, für den Jahrgang mit Eintritt in die MSS 11 im Schuljahr 2027/28. Fehler bitte als Issue melden.
+
+## Lizenz
+
+[CC BY-NC-ND 4.0](LICENSE): frei zur privaten, nicht gewerblichen Nutzung und unveränderten Weitergabe mit Namensnennung; keine Bearbeitungen. Die eingebettete Schrift Figtree steht unter der [SIL Open Font License 1.1](LICENSE-Figtree-OFL.txt).
