@@ -44,8 +44,8 @@ label.tog input{flex:none;width:22px;height:22px;accent-color:var(--red)}
 .row .k{font-weight:600}.row .k small{display:block;font-weight:400;color:var(--mut);font-size:13px}
 select{font:inherit;font-size:16px;padding:9px 10px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);width:100%}
 .fixed{padding:9px 0}
-aside{position:sticky;top:16px;align-self:start}
-@media(max-width:900px){aside{position:static}}
+aside{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:900px){aside{position:static;max-height:none;overflow:visible}}
 .bogen h2{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .big{font-size:clamp(40px,7vw,56px);font-weight:800;line-height:1;color:var(--red)}
 .std{display:flex;align-items:baseline;gap:10px;margin:6px 0 12px}
@@ -64,6 +64,11 @@ ul.msgs li{border-radius:10px;padding:9px 11px;font-size:14.5px;background:var(-
 ul.msgs li.err{background:var(--redsoft);border-left:4px solid var(--red)}
 ul.msgs li.info{background:transparent;border:1px solid var(--line)}
 .status{font-weight:700}.status.ok{color:var(--ok)}.status.bad{color:var(--red)}
+.saverow{display:flex;gap:8px;flex-wrap:wrap}.saverow input{flex:1 1 180px;font:inherit;font-size:16px;padding:9px 10px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.btn{border:0;background:var(--red);color:#fff;border-radius:10px;padding:9px 14px;min-height:44px;font:inherit;font-weight:600;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+ul.saved{list-style:none;margin:12px 0 0;padding:0}ul.saved li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--line)}
+ul.saved li span{flex:1 1 160px}ul.saved small{display:block;color:var(--mut);font-size:13px}
 .foot{color:var(--mut);font-size:13px;max-width:1320px;margin:0 auto;padding:0 max(5vw,16px) 40px}
 button.reset{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:8px 12px;min-height:44px;font:inherit;cursor:pointer}
 @media (prefers-reduced-motion:no-preference){.big{transition:transform .2s}.bump{transform:scale(1.08)}}
@@ -110,6 +115,13 @@ button.reset{border:1px solid var(--line);background:transparent;color:var(--ink
   <div class="card bogen">
     <h2><span>Dein Belegungsbogen</span><button class="reset" id="reset" type="button">Neu starten</button></h2>
     <div id="bogen"><p class="hint">Wähle links eine Leistungskurs-Kombination.</p></div>
+  </div>
+  <div class="card">
+    <h2>Gespeicherte Wahlen</h2>
+    <p class="hint">Speichere mehrere Varianten, um sie später zu vergleichen. Sie bleiben nur in diesem Browser auf diesem Gerät.</p>
+    <form class="saverow" id="saveform"><label for="savename" class="hint" style="width:100%;margin:0">Name der Variante</label><input id="savename" maxlength="60" placeholder="z. B. Bio-LK mit Kunst"><button class="btn" id="savebtn" type="submit">Speichern</button></form>
+    <p class="hint" id="savemsg" role="status" style="margin:8px 0 0"></p>
+    <ul class="saved" id="savedlist"></ul>
   </div>
 </aside>
 </div>
@@ -267,13 +279,25 @@ function renderBogen(){
   const b=$("bigstd"); b.classList.add("bump"); setTimeout(()=>b.classList.remove("bump"),200);
 }
 
-function all(){renderSetup();renderLK();renderGK();renderBogen();try{localStorage.setItem("kw",JSON.stringify(S))}catch(e){}}
+let storeOK=true;
+function getSaved(){try{return JSON.parse(localStorage.getItem("kw_saved")||"[]")}catch(e){storeOK=false;return []}}
+function setSaved(a){try{localStorage.setItem("kw_saved",JSON.stringify(a));return true}catch(e){storeOK=false;return false}}
+function autoName(){const c=combo();return c?`Kombination ${c.nr}${c.variant?"a":""}: ${S.lk.join(", ")}`:""}
+function renderSaved(){const a=getSaved();
+  $("savebtn").disabled=!S.combo; $("savename").placeholder=S.combo?autoName():"Erst eine Kombination wählen";
+  if(!storeOK){$("savedlist").innerHTML='<li><span>Speichern ist in diesem Browser nicht möglich (z. B. privater Modus).</span></li>';return}
+  $("savedlist").innerHTML=a.length?a.map((v,i)=>`<li><span><b>${esc(v.name)}</b><small>${esc(v.date)} · ${esc(v.std)} Std.</small></span><button type="button" class="reset" data-load="${i}">Laden</button><button type="button" class="reset" data-del="${i}" aria-label="${esc(v.name)} löschen">Löschen</button></li>`).join(""):'<li><span class="hint">Noch nichts gespeichert.</span></li>';}
+function all(){renderSetup();renderLK();renderGK();renderBogen();renderSaved();try{localStorage.setItem("kw",JSON.stringify(S))}catch(e){}}
 
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
   if(t.dataset.l){const l=t.dataset.l;S.langs=S.langs.includes(l)?S.langs.filter(x=>x!==l):[...S.langs,l];
     if(S.combo&&smgBlock(K.find(k=>k.nr===S.combo))) S.combo=null; all()}
   else if(t.dataset.f){const f=t.dataset.f;S.filter=S.filter.includes(f)?S.filter.filter(x=>x!==f):[...S.filter,f];renderSetup()}
   else if(t.dataset.c){S.combo=+t.dataset.c;S.infVar=false;S.lk=[];S.g={};all();if(innerWidth<900)$("s2").scrollIntoView({behavior:"smooth"})}
+  else if(t.dataset.load!==undefined){const v=getSaved()[+t.dataset.load];if(v){S=JSON.parse(JSON.stringify(v.state));all();$("savemsg").textContent=`„${v.name}“ geladen.`;if(innerWidth<900)$("s0").scrollIntoView({behavior:"smooth"})}}
+  else if(t.dataset.del!==undefined){const a=getSaved(),i=+t.dataset.del,n=a[i]&&a[i].name;
+    if(t.dataset.sure){a.splice(i,1);setSaved(a);renderSaved();$("savemsg").textContent=`„${n}“ gelöscht.`}
+    else{t.dataset.sure="1";t.textContent="Wirklich löschen?";setTimeout(()=>{if(t.isConnected){delete t.dataset.sure;t.textContent="Löschen"}},4000)}}
   else if(t.id==="reset"){S={langs:["Englisch"],info:false,bili:false,filter:[],combo:null,infVar:false,lk:[],g:{}};all()}});
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id==="info910"){S.info=t.checked;if(!S.info)S.infVar=false;if(S.combo&&smgBlock(K.find(k=>k.nr===S.combo)))S.combo=null;all()}
@@ -281,6 +305,12 @@ document.addEventListener("change",e=>{const t=e.target;
   else if(t.id==="infvar"){S.infVar=t.checked;S.lk=[];S.g={};all()}
   else if(t.id.startsWith("lk")){S.lk[+t.id.slice(2)]=t.value;all()}
   else if(t.id.startsWith("g")){S.g[t.id.slice(1)]=t.value;all()}});
+$("saveform").addEventListener("submit",e=>{e.preventDefault();if(!S.combo)return;
+  const name=($("savename").value.trim()||autoName()).slice(0,60), a=getSaved(), i=a.findIndex(v=>v.name===name);
+  const rec={name,date:new Date().toLocaleDateString("de-DE"),std:($("bigstd")||{}).textContent||"",state:JSON.parse(JSON.stringify(S))};
+  if(i>=0)a[i]=rec;else a.unshift(rec);
+  $("savemsg").textContent=setSaved(a)?(i>=0?`„${name}“ aktualisiert.`:`„${name}“ gespeichert.`):"Speichern ist in diesem Browser nicht möglich.";
+  $("savename").value="";renderSaved();});
 try{const s=JSON.parse(localStorage.getItem("kw")||"null");if(s&&s.langs)S=Object.assign(S,s)}catch(e){}
 all();
 }
