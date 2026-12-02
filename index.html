@@ -78,8 +78,9 @@ button.reset{border:1px solid var(--line);background:transparent;color:var(--ink
 <main>
   <section class="card" id="s0">
     <h2>1 · Deine Ausgangslage</h2>
-    <p class="hint">Welche Fremdsprachen hattest du in der Mittelstufe? Am SMG beginnt keine Fremdsprache neu.</p>
+    <p class="hint">Welche Fremdsprachen hattest du in der Mittelstufe? Am SMG beginnt keine Fremdsprache neu. Für die Oberstufe brauchst du eine 2. Fremdsprache, die du mindestens vier Jahre durchgehend direkt vor der 11 hattest.</p>
     <div class="chips" id="langs"></div>
+    <ul class="msgs" id="fswarn" hidden><li class="err">Ohne 2. Fremdsprache (mind. 4 Jahre durchgehend vor Eintritt in die Oberstufe) ist keine Aufnahme in die MSS am SMG möglich – das SMG bietet keine neu beginnenden Fremdsprachen an. Andere Schulen (z. B. die IGS) bieten das an.</li></ul>
     <label class="tog"><input type="checkbox" id="info910"> Ich habe das Wahlfach Informatik in Klasse 9/10 (nötig für den Informatik-LK)</label>
     <label class="tog"><input type="checkbox" id="bili"> Ich möchte bilingualen Unterricht (Bili) in der Oberstufe</label>
   </section>
@@ -146,7 +147,7 @@ function smgBlock(c){ if(c.lk.includes("R")) return "am SMG kein Reli-LK";
 
 function renderSetup(){
   $("langs").innerHTML=LANGS.map(l=>`<button type="button" class="chip" data-l="${l}" aria-pressed="${S.langs.includes(l)}">${l}</button>`).join("");
-  $("info910").checked=S.info; $("bili").checked=S.bili;
+  $("info910").checked=S.info; $("bili").checked=S.bili; $("fswarn").hidden=S.langs.length>=2;
   $("filter").innerHTML=Object.keys(TYPE).map(t=>`<button type="button" class="chip" data-f="${t}" aria-pressed="${S.filter.includes(t)}">${TYPE[t]}</button>`).join("");
   const list=K.filter(c=>S.filter.every(f=>c.lk.includes(f)||(f==="INF"&&c.inf&&c.lk.includes("NW"))));
   $("combos").innerHTML=list.length?list.map(c=>{const b=smgBlock(c);const v=c.inf?" · INF möglich":"";
@@ -237,6 +238,7 @@ function renderBogen(){
   // Prüfungen auf Doppelungen
   const all=[...S.lk,c.gk.FS&&S.g.FS,c.gk.NW&&S.g.NW,c.gk.W1&&S.g.W1,c.gk.W2&&(kf12?S.g.W2x:S.g.W2),kf12&&S.g.KF12,S.g.WF].filter(x=>x&&!x.startsWith("—"));
   const dup=all.filter((x,i)=>all.indexOf(x)!==i); if(dup.length) err.push(`${[...new Set(dup)].join(", ")} ist doppelt gewählt.`);
+  if(S.langs.length<2) err.push("Keine Aufnahme in die MSS am SMG ohne 2. Fremdsprache (mind. 4 Jahre durchgehend vor der Oberstufe).");
   if(c.gk.FS&&!S.g.FS) err.push("Du brauchst eine fortgeführte Fremdsprache als Grundkurs – wähle oben deine Sprachen.");
   if(c.gk.W1&&!S.g.W1) err.push("Für die 2. Fremdsprache / Naturwissenschaft / Informatik ist keine Auswahl übrig.");
   if(kf12&&!S.g.W2x) err.push("Für die Alternative zum künstlerischen Fach ist kein Fach übrig.");
