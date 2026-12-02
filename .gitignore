@@ -1,0 +1,25 @@
+# Nur index.html, Chatbot-Datei und README gehören hierher.
+# Schutz vor versehentlich kopierten privaten Quellen:
+quellen/
+wissen/
+*.m4a
+*.mp3
+*.wav
+*.pdf
+
+# Node / Python
+node_modules/
+__pycache__/
+
+# Geheimnisse / lokale Einstellungen
+.env
+.env.*
+.claude/settings.local.json
+
+# Editor / Betriebssystem
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.log
