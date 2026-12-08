@@ -28,6 +28,7 @@ header p{margin:8px 0 0;max-width:70ch;opacity:.92}
 section.card,aside .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 18px 20px;margin-bottom:18px}
 h2{margin:0 0 4px;font-size:20px;line-height:1.2}
 .hint{color:var(--mut);font-size:14px;margin:0 0 12px}
+.kfnote{margin:0;padding:0 0 10px}.kfrow .chips{gap:6px}.kfrow .chip{white-space:nowrap;padding:9px 12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 14px;min-height:44px;font:inherit;font-size:15px;cursor:pointer}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
@@ -167,7 +168,7 @@ function renderSetup(){
     return `<button type="button" class="cb" data-c="${c.nr}" aria-pressed="${S.combo===c.nr}" ${b?"disabled":""} title="${esc(b)}"><b>${c.nr} · ${c.lk.join(" · ")}</b><small>${b?esc(b):c.std+" Std."+v}</small></button>`}).join(""):`<p class="hint">Keine Kombination enthält alle gewählten Fächer.</p>`;
 }
 
-function opt(name,vals,cur,blank){return `<select id="${name}">${blank?`<option value="">${blank}</option>`:""}${vals.map(v=>`<option ${v===cur?"selected":""}>${esc(v)}</option>`).join("")}</select>`}
+function opt(name,vals,cur,blank,lab){return `<select id="${name}">${blank?`<option value="">${blank}</option>`:""}${vals.map(v=>`<option value="${esc(v)}" ${v===cur?"selected":""}>${esc(lab?lab(v):v)}</option>`).join("")}</select>`}
 
 function lkOptions(t){return {FS:S.langs,NW:NWS,GW:GWS,KF:KFS,M:["Mathematik"],D:["Deutsch"],SP:["Sport"],R:["Religion"],INF:["Informatik"]}[t]}
 
@@ -190,26 +191,33 @@ function gkDefs(c){ // Liste der Grundfach-Zeilen mit Optionen
   rows.push({id:"R",k:"Religion / Ethik",h:2,show:!!c.gk.R,opts:["ev. Religion","kath. Religion","Ethik"]});
   rows.push({id:"SP",k:"Sport",h:2,show:!!c.gk.SP,fixed:"Sport (Schwerpunkte per Umfrage Ende 10)"});
   rows.push({id:"W1",k:"2. FS / NW / Informatik",h:3,show:!!c.gk.W1,opts:[...av(S.langs),...av(NWS),...(used.has("Informatik")?[]:["Informatik"])]});
-  rows.push({id:"W2",k:"Künstlerisches Fach",sub:"oder Alternative + KF nur in 12",h:3,show:!!c.gk.W2,opts:[...KFGK,"— Alternative: Philosophie","— Alternative: Informatik","— Alternative: weitere NW","— Alternative: weitere FS"]});
+  const kf12=(S.g.W2||"").startsWith("—"), alt=["Philosophie",...(used.has("Informatik")?[]:["Informatik"]),"weitere NW","weitere FS"].map(a=>"— Alternative: "+a);
+  rows.push({id:"W2",k:kf12?"Statt KF in 11–13":"Welches KF?",sub:"11–13, 3 Std.",h:3,show:!!c.gk.W2,opts:kf12?alt:KFGK,lab:v=>v.replace("— Alternative: ","")});
   rows.push({id:"WF",k:"Freiwilliges Fach",sub:"optional, +3 Std.",h:3,show:true,opts:["Philosophie","Informatik",...KFGK,...NWS,...S.langs],blank:"— kein freiwilliges Fach —"});
   return rows.filter(r=>r.show);
 }
 
+function kfToggle(){const k12=(S.g.W2||"").startsWith("—"), b=(v,l,on)=>`<button type="button" class="chip" data-kf="${v}" aria-pressed="${on}">${l}</button>`;
+  return `<div class="row kfrow"><div class="k">Künstlerisches Fach<small>Pflicht: 2 Halbjahre einbringen</small></div><div class="chips" role="group" aria-label="Künstlerisches Fach">${b("d","11 bis 13",!k12)}${b("12","nur 12 (KF12)",k12)}</div></div>`
+   +`<p class="hint kfnote">${k12
+     ?"<b>KF12:</b> In 11 und 13 belegst du statt des künstlerischen Fachs ein anderes Fach. In der 12 kommt Bildende Kunst oder Musik dazu: Beide Halbjahre (12/1 und 12/2) musst du einbringen, abwählen geht nicht. Du steigst in einen Kurs ein, der schon seit der 11 läuft. Die Schule rät eher davon ab."
+     :"<b>Empfohlen:</b> Bildende Kunst, Musik oder Darstellendes Spiel von 11 bis 13. Von den 4 Halbjahren bringst du mindestens 2 ein. Willst du zusätzlich z. B. Philosophie, nimm sie als freiwilliges Fach – das kannst du zu jedem Halbjahresende wieder abwählen."}</p>`}
+function kfExtra(){if(!(S.g.W2||"").startsWith("—")) return "";
+  const a=S.g.W2.split(": ")[1];
+  const o=a==="weitere NW"?NWS.filter(n=>!S.lk.includes(n)&&S.g.NW!==n&&S.g.W1!==n):a==="weitere FS"?S.langs.filter(n=>!S.lk.includes(n)&&S.g.FS!==n&&S.g.W1!==n):[a];
+  if(!o.includes(S.g.W2x)) S.g.W2x=o[0]||"";
+  if(!KFS.includes(S.g.KF12)) S.g.KF12=KFS[0];
+  let h=(a==="weitere NW"||a==="weitere FS")?`<div class="row"><div class="k">Welche?<small>11–13, 3 Std.</small></div><div>${o.length>1?opt("gW2x",o,S.g.W2x):`<div class="fixed">${esc(o[0]||"nicht möglich")}</div>`}</div></div>`:"";
+  return h+`<div class="row"><div class="k">KF in der 12<small>+3 Std., nicht abwählbar</small></div><div>${opt("gKF12",KFS,S.g.KF12)}</div></div>`}
 function renderGK(){
   const c=combo(); if(!c) return;
   const rows=gkDefs(c);
   let h=`<div class="row"><div class="k">Gesellschafts&shy;wissenschaften<small>${S.bili?"bilingual":"automatisch"}</small></div><div class="fixed">${gwText(c).short}</div></div>`;
   h+=rows.map(r=>{let v=S.g[r.id];
     if(r.opts){ if(v&&!r.opts.includes(v)) v=""; if(!v&&!r.blank){const taken=[...S.lk,...Object.entries(S.g).filter(([k])=>k!==r.id).map(([,x])=>x)];v=r.opts.find(o=>!taken.includes(o))||r.opts[0];} S.g[r.id]=v||"";
-      return `<div class="row"><div class="k">${r.k}<small>${r.sub||r.h+" Std."}</small></div><div>${r.opts.length?opt("g"+r.id,r.opts,v,r.blank):'<div class="fixed hint">keine Auswahl möglich</div>'}</div></div>`}
+      const pre=r.id==="W2"?kfToggle():"",post=r.id==="W2"?kfExtra():"";
+      return pre+`<div class="row"><div class="k">${r.k}<small>${r.sub||r.h+" Std."}</small></div><div>${r.opts.length?opt("g"+r.id,r.opts,v,r.blank,r.lab):'<div class="fixed hint">keine Auswahl möglich</div>'}</div></div>`+post}
     S.g[r.id]=r.fixed; return `<div class="row"><div class="k">${r.k}<small>${r.h} Std.</small></div><div class="fixed">${r.fixed}</div></div>`}).join("");
-  if((S.g.W2||"").startsWith("—")){const a=S.g.W2.split(": ")[1];
-    let o=a==="weitere NW"?NWS.filter(n=>!S.lk.includes(n)&&S.g.NW!==n&&S.g.W1!==n):a==="weitere FS"?S.langs.filter(n=>!S.lk.includes(n)&&S.g.FS!==n&&S.g.W1!==n):[a];
-    if(!o.includes(S.g.W2x)) S.g.W2x=o[0]||"";
-    h+=`<div class="row"><div class="k">Fach statt KF<small>11–13, 3 Std.</small></div><div>${o.length>1?opt("gW2x",o,S.g.W2x):`<div class="fixed">${esc(o[0]||"nicht möglich")}</div>`}</div></div>`;
-    if(!KFS.includes(S.g.KF12)) S.g.KF12=KFS[0];
-    h+=`<div class="row"><div class="k">KF nur in 12<small>Pflicht, +3 Std. in 12</small></div><div>${opt("gKF12",KFS,S.g.KF12)}</div></div>`;
-  }
   $("gkrows").innerHTML=h;
 }
 
@@ -290,6 +298,7 @@ function renderSaved(){const a=getSaved();
 function all(){renderSetup();renderLK();renderGK();renderBogen();renderSaved();try{localStorage.setItem("kw",JSON.stringify(S))}catch(e){}}
 
 document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.dataset.kf){S.g.W2=t.dataset.kf==="12"?"— Alternative: Philosophie":"";all();return}
   if(t.dataset.l){const l=t.dataset.l;S.langs=S.langs.includes(l)?S.langs.filter(x=>x!==l):[...S.langs,l];
     if(S.combo&&smgBlock(K.find(k=>k.nr===S.combo))) S.combo=null; all()}
   else if(t.dataset.f){const f=t.dataset.f;S.filter=S.filter.includes(f)?S.filter.filter(x=>x!==f):[...S.filter,f];renderSetup()}
